@@ -31,7 +31,7 @@ public:
     ~UndoStack();
 
     bool pushQuantityUpdate(string productID, string rackID, int oldQuantity, int newQuantity);
-    bool pushPathwayBlock(string fromID, string toID, int oldStatus);
+    bool pushPathwayBlock(string fromID, string toID, int oldStatus, int distance);
     bool pushMaintenanceChange(string robotID, int oldStatus);
 
     UndoRecord* peek();

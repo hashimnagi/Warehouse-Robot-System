@@ -141,7 +141,6 @@
   <ItemGroup>
     <ClCompile Include="AVLTree.cpp" />
     <ClCompile Include="BFS.cpp" />
-    <ClCompile Include="ChargingMenu.cpp" />
     <ClCompile Include="ChargingNetwork.cpp" />
     <ClCompile Include="ChargingQueue.cpp" />
     <ClCompile Include="ChargingStation.cpp" />
@@ -162,13 +161,22 @@
     <ClCompile Include="RackEntry.cpp" />
     <ClCompile Include="RackMap.cpp" />
     <ClCompile Include="Route.cpp" />
-    <ClCompile Include="UndoMenu.cpp" />
     <ClCompile Include="UndoStack.cpp" />
+    <ClCompile Include="Executor.cpp" />
+    <ClCompile Include="FleetSupport.cpp" />
+    <ClCompile Include="PersonCMain.cpp" />
+    <ClCompile Include="PickingPlan.cpp" />
+    <ClCompile Include="PlanGenerator.cpp" />
+    <ClCompile Include="RobotList.cpp" />
+    <ClCompile Include="RobotMenus.cpp" />
+    <ClCompile Include="carrier.cpp" />
+    <ClCompile Include="heavy-duty.cpp" />
+    <ClCompile Include="picker.cpp" />
+    <ClCompile Include="robot.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AVLTree.h" />
     <ClInclude Include="BFS.h" />
-    <ClInclude Include="ChargingMenu.h" />
     <ClInclude Include="ChargingNetwork.h" />
     <ClInclude Include="ChargingQueue.h" />
     <ClInclude Include="ChargingStation.h" />
@@ -186,9 +194,18 @@
     <ClInclude Include="RackEntry.h" />
     <ClInclude Include="RackMap.h" />
     <ClInclude Include="Route.h" />
-    <ClInclude Include="UndoMenu.h" />
     <ClInclude Include="UndoStack.h" />
     <ClInclude Include="WarehouseInput.h" />
+    <ClInclude Include="Executor.h" />
+    <ClInclude Include="FleetSupport.h" />
+    <ClInclude Include="PickingPlan.h" />
+    <ClInclude Include="PlanGenerator.h" />
+    <ClInclude Include="RobotList.h" />
+    <ClInclude Include="RobotMenus.h" />
+    <ClInclude Include="carrier.h" />
+    <ClInclude Include="heavy-duty.h" />
+    <ClInclude Include="picker.h" />
+    <ClInclude Include="robot.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

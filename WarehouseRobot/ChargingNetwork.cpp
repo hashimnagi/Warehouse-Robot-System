@@ -62,6 +62,7 @@ bool ChargingNetwork::load(string fileName, Graph& graph)
     string line;
     int lineNumber = 0;
     int loadedCount = 0;
+    bool allValid = true;
 
     while (getline(file, line))
     {
@@ -83,24 +84,28 @@ bool ChargingNetwork::load(string fileName, Graph& graph)
         if (lineReader.fail())
         {
             cout << "Line " << lineNumber << ": missing field or slots is not a number, skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (lineReader >> extra)
         {
             cout << "Line " << lineNumber << ": too many fields, skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (!isValidStationID(stationID))
         {
             cout << "Line " << lineNumber << ": invalid station ID " << stationID << ", skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (findStation(stationID) != NULL)
         {
             cout << "Line " << lineNumber << ": duplicate station ID, skipped." << endl;
+            allValid = false;
             continue;
         }
 
@@ -109,18 +114,21 @@ bool ChargingNetwork::load(string fileName, Graph& graph)
         if (location == NULL)
         {
             cout << "Line " << lineNumber << ": location " << locationID << " does not exist, skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (location->getType() != CHARGING)
         {
             cout << "Line " << lineNumber << ": location " << locationID << " is not a CHARGING location, skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (slotCount < 1 || slotCount > MAX_SLOTS)
         {
             cout << "Line " << lineNumber << ": slots must be from 1 to " << MAX_SLOTS << ", skipped." << endl;
+            allValid = false;
             continue;
         }
 
@@ -147,7 +155,7 @@ bool ChargingNetwork::load(string fileName, Graph& graph)
     }
 
     cout << loadedCount << " stations loaded." << endl;
-    return true;
+    return allValid && !file.bad();
 }
 
 ChargingStation* ChargingNetwork::findStation(string stationID)

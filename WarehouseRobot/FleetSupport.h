@@ -20,5 +20,6 @@ public:
     bool completeCharging(const std::string& robotID, std::string& reason);
     bool removeFromChargingQueue(const std::string& robotID);
     bool undo(std::string& reason);
+    bool findStationFor(const std::string& robotID, std::string& reason);
     void displayNeedsCharging() const;
 };

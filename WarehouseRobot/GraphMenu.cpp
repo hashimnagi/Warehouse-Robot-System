@@ -294,8 +294,8 @@ static void loadOption(Graph& warehouse)
         return;
     }
 
-    warehouse.loadLocations("data\\locations.txt");
-    warehouse.loadPathways("data\\pathways.txt");
+    warehouse.loadLocations("data/locations.txt");
+    warehouse.loadPathways("data/pathways.txt");
 }
 
 static void addLocationOption(Graph& warehouse)
@@ -404,7 +404,8 @@ static void blockPathwayOption(Graph& warehouse, UndoStack& undoStack)
     }
 
     warehouse.blockPathway(fromID, toID);
-    undoStack.pushPathwayBlock(fromID, toID, OPEN);
+    undoStack.pushPathwayBlock(fromID, toID, OPEN,
+        warehouse.findLocation(fromID)->findEdge(toID)->distance);
     cout << "Pathway " << fromID << " - " << toID << " is now BLOCKED." << endl;
 }
 

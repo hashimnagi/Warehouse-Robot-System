@@ -32,7 +32,11 @@ Route* Graph::getShortestRoute(string fromID, string toID)
         {
             if (!scan->searchVisited && scan->searchDistance != INT_MAX)
             {
-                if (best == NULL || scan->searchDistance < best->searchDistance)
+                // For equal distances, prefer fewer hops, then smaller location ID.
+                if (best == NULL || scan->searchDistance < best->searchDistance
+                    || (scan->searchDistance == best->searchDistance
+                        && (scan->searchHops < best->searchHops
+                            || (scan->searchHops == best->searchHops && scan->getID() < best->getID()))))
                 {
                     best = scan;
                 }
@@ -61,6 +65,13 @@ Route* Graph::getShortestRoute(string fromID, string toID)
 
             if (edge->status == OPEN && !neighbor->searchVisited)
             {
+                // Avoid overflowing the distance stored in the search fields.
+                if (best->searchDistance >= INT_MAX - edge->distance)
+                {
+                    edge = edge->next;
+                    continue;
+                }
+
                 int newDistance = best->searchDistance + edge->distance;
                 int newHops = best->searchHops + 1;
 

@@ -3,6 +3,7 @@
 #include <sstream>
 #include "Graph.h"
 #include "Route.h"
+#include "WarehouseInput.h"
 
 static bool textToStatus(string text, PathStatus& status)
 {
@@ -93,7 +94,9 @@ Graph::~Graph()
 //Adds location in the graph
 bool Graph::addLocation(string id, LocationType type, string name)
 {
-    if (id == "")
+    // Check the ID format, location type and name before adding a node.
+    if (!validWarehouseID(id, "L") || name == ""
+        || (type != RACK && type != PACKING && type != CHARGING))
     {
         return false;
     }
@@ -124,6 +127,7 @@ bool Graph::loadLocations(string fileName)
     string line;
     int lineNumber = 0;
     int loadedCount = 0;
+    bool allValid = true;
 
     while (getline(file, line))
     {
@@ -145,12 +149,14 @@ bool Graph::loadLocations(string fileName)
         if (lineReader.fail())
         {
             cout << "Line " << lineNumber << ": missing field, skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (lineReader >> extra)
         {
             cout << "Line " << lineNumber << ": too many fields, skipped." << endl;
+            allValid = false;
             continue;
         }
 
@@ -159,12 +165,14 @@ bool Graph::loadLocations(string fileName)
         if (!textToType(typeText, type))
         {
             cout << "Line " << lineNumber << ": invalid type " << typeText << ", skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (!addLocation(id, type, name))
         {
             cout << "Line " << lineNumber << ": duplicate or empty ID, skipped." << endl;
+            allValid = false;
             continue;
         }
 
@@ -172,7 +180,7 @@ bool Graph::loadLocations(string fileName)
     }
 
     cout << loadedCount << " locations loaded." << endl;
-    return true;
+    return allValid && !file.bad();
 }
 
 //Load pathways from the file
@@ -189,6 +197,7 @@ bool Graph::loadPathways(string fileName)
     string line;
     int lineNumber = 0;
     int loadedCount = 0;
+    bool allValid = true;
 
     while (getline(file, line))
     {
@@ -211,12 +220,14 @@ bool Graph::loadPathways(string fileName)
         if (lineReader.fail())
         {
             cout << "Line " << lineNumber << ": missing field or distance is not a number, skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (lineReader >> extra)
         {
             cout << "Line " << lineNumber << ": too many fields, skipped." << endl;
+            allValid = false;
             continue;
         }
 
@@ -225,12 +236,14 @@ bool Graph::loadPathways(string fileName)
         if (!textToStatus(statusText, status))
         {
             cout << "Line " << lineNumber << ": invalid status " << statusText << ", skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (!addPathway(fromID, toID, distance))
         {
             cout << "Line " << lineNumber << ": pathway rejected (missing location, same location, distance not above 0, or duplicate), skipped." << endl;
+            allValid = false;
             continue;
         }
 
@@ -243,7 +256,7 @@ bool Graph::loadPathways(string fileName)
     }
 
     cout << loadedCount << " pathways loaded." << endl;
-    return true;
+    return allValid && !file.bad();
 }
 
 //Adds a path between the vertices

@@ -120,7 +120,8 @@ void showExecutionMenu(PlanGenerator& planner, Executor& executor) {
 // The adapter uses actual fleet records when calling Person A's charging network.
 void showFleetChargingMenu(FleetSupport& support, ChargingNetwork& network) {
     std::cout << "\nCharging\n1 Display stations\n2 Display robots below 20%\n"
-              << "3 robotID Request charging\n4 robotID Complete charge\n5 robotID Leave queue\n0 Back\n";
+              << "3 robotID Request charging\n4 robotID Complete charge\n5 robotID Leave queue\n"
+              << "6 robotID Find a station (no changes)\n7 stationID Check for a free slot\n0 Back\n";
     std::istringstream fields;
     int choice;
     while (readCommand("Charging> ", fields, choice)) {
@@ -132,6 +133,12 @@ void showFleetChargingMenu(FleetSupport& support, ChargingNetwork& network) {
         if (choice == 3) result(support.requestCharging(id, reason), reason);
         else if (choice == 4) result(support.completeCharging(id, reason), reason);
         else if (choice == 5) result(support.removeFromChargingQueue(id));
+        else if (choice == 6) result(support.findStationFor(id, reason), reason);
+        else if (choice == 7) {
+            ChargingStation* station = network.findStation(id);
+            if (station == nullptr) result(false, "Unknown station.");
+            else result(true, station->hasFreeSlot() ? "A slot is free." : "No free slot.");
+        }
         else result(false, "Unknown command.");
     }
 }

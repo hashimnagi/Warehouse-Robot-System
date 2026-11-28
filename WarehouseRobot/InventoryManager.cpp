@@ -399,15 +399,16 @@ RackAllocation InventoryManager::allocateRacks(const string& productID, int quan
         return proposal;
     }
 
-    // Agar team ka distance callback nahi hai toh apna RackDistances (Dijkstra) run karo
-    string refForLocal = "";
-    if (distanceLookup == nullptr) {
-        refForLocal = referenceLocation;
-    }
-    RackDistances distances(warehouse, refForLocal);
+    // Har allocation ke baad previous rack ko reference location banao
+    string currentReference = referenceLocation;
 
     // Jab tak required quantity poori na ho jaye, ek-ek karke best rack pick karo
     while (proposal.shortage() > 0) {
+        string refForLocal = "";
+        if (distanceLookup == nullptr) {
+            refForLocal = currentReference;
+        }
+        RackDistances distances(warehouse, refForLocal);
         RackEntry* bestRack = nullptr;
         RackMapping* bestMapping = nullptr;
         long long bestDistance = -1;
@@ -433,7 +434,7 @@ RackAllocation InventoryManager::allocateRacks(const string& productID, int quan
                 if (mapping != nullptr) {
                     long long dist = -1;
                     if (distanceLookup != nullptr) {
-                        dist = distanceLookup(referenceLocation.c_str(), mapping->location->getID().c_str());
+                        dist = distanceLookup(currentReference.c_str(), mapping->location->getID().c_str());
                         if (dist == INT_MAX) {
                             dist = -1;
                         }
@@ -487,6 +488,7 @@ RackAllocation InventoryManager::allocateRacks(const string& productID, int quan
         }
 
         proposal.append(productID, bestRack->rackID, bestMapping->location->getID(), taken);
+        currentReference = bestMapping->location->getID();
     }
 
     return proposal;

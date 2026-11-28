@@ -1,3 +1,4 @@
+#include "WarehouseInput.h"
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -50,6 +51,7 @@ bool RackLocationMap::load(string fileName, Graph& graph)
     string line;
     int lineNumber = 0;
     int loadedCount = 0;
+    bool allValid = true;
 
     while (getline(file, line))
     {
@@ -66,15 +68,17 @@ bool RackLocationMap::load(string fileName, Graph& graph)
 
         lineReader >> rackID >> locationID;
 
-        if (lineReader.fail())
+        if (lineReader.fail() || !endOfRecord(lineReader) || !validWarehouseID(rackID, "RK"))
         {
             cout << "Line " << lineNumber << ": missing field, skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (getLocation(rackID) != "")
         {
             cout << "Line " << lineNumber << ": duplicate rack ID, skipped." << endl;
+            allValid = false;
             continue;
         }
 
@@ -83,12 +87,14 @@ bool RackLocationMap::load(string fileName, Graph& graph)
         if (location == NULL)
         {
             cout << "Line " << lineNumber << ": location " << locationID << " does not exist, skipped." << endl;
+            allValid = false;
             continue;
         }
 
         if (location->getType() != RACK)
         {
             cout << "Line " << lineNumber << ": location " << locationID << " is not a RACK location, skipped." << endl;
+            allValid = false;
             continue;
         }
 
@@ -101,5 +107,5 @@ bool RackLocationMap::load(string fileName, Graph& graph)
     }
 
     cout << loadedCount << " racks loaded." << endl;
-    return true;
+    return allValid && !file.bad();
 }

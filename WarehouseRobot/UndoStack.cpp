@@ -70,14 +70,14 @@ bool UndoStack::pushQuantityUpdate(string productID, string rackID, int oldQuant
     return push(UNDO_QUANTITY, productID, rackID, oldQuantity, newQuantity);
 }
 
-bool UndoStack::pushPathwayBlock(string fromID, string toID, int oldStatus)
+bool UndoStack::pushPathwayBlock(string fromID, string toID, int oldStatus, int distance)
 {
     if (fromID == "" || toID == "" || (oldStatus != OPEN && oldStatus != BLOCKED))
     {
         return false;
     }
 
-    return push(UNDO_PATHWAY, fromID, toID, oldStatus, BLOCKED);
+    return push(UNDO_PATHWAY, fromID, toID, oldStatus, distance);
 }
 
 bool UndoStack::pushMaintenanceChange(string robotID, int oldStatus)
