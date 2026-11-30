@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include "InventoryManager.h"
 #include "RackDistances.h"
 #include "WarehouseInput.h"
@@ -362,15 +363,19 @@ void InventoryManager::displayRacks(const string& productID) const{
 
     cout << productID << " " << product->name << " | " << product->unitWeight
          << " kg | reorder " << product->reorderLevel << "\n";
-    cout << "Rack  Total  Reserved  Available\n";
+    ConsoleUI::rule();
+    cout << left << setw(15) << "Rack" << right << setw(10) << "Total"
+         << setw(12) << "Reserved" << setw(12) << "Available" << endl;
+    ConsoleUI::rule();
 
     RackEntry* rack = product->racks;
     while (rack != nullptr) {
-        cout << rack->rackID << "  " << rack->totalQuantity << "  "
-             << rack->reservedQuantity << "  " << rack->availableQuantity() << "\n";
+        cout << left << setw(15) << rack->rackID << right << setw(10) << rack->totalQuantity
+             << setw(12) << rack->reservedQuantity << setw(12) << rack->availableQuantity() << endl;
         rack = rack->next;
     }
 
+    ConsoleUI::rule();
     cout << "Total stock: " << product->totalStock()
          << " | Available: " << product->availableStock() << "\n";
 }

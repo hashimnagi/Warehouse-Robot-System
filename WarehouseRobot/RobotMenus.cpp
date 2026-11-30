@@ -1,36 +1,45 @@
+#include "ConsoleUI.h"
 #include "RobotMenus.h"
 #include "WarehouseInput.h"
 
 namespace {
 // Line-based input never leaves a failed numeric extraction in the console stream.
-bool readCommand(const char* prompt, std::istringstream& fields, int& choice) {
-    std::cout << prompt;
+bool readCommand(const char* prompt, std::istringstream& fields, int& choice, void (*showCommands)()) {
     std::string line;
-    if (!std::getline(std::cin, line)) return false;
+    do {
+        ConsoleUI::prompt(prompt);
+        if (!std::getline(std::cin, line)) return false;
+        if (line == "help") showCommands();
+    } while (line == "help");
     fields.str(line);
     fields.clear();
     if (!(fields >> choice)) choice = -1;
     return true;
 }
 void result(bool success, const std::string& reason = "") {
-    std::cout << (success ? "OK. " : "Rejected. ") << reason << '\n';
+    ConsoleUI::result(success, reason);
 }
 }
 
 // Fleet administration uses validated commands and records maintenance changes.
 void showRobotMenu(RobotList& fleet, UndoStack& history) {
-    std::cout << "\nRobot Fleet (one command per line)\n"
-              << "1                     Display all robots\n"
-              << "2                     Display available robots\n"
-              << "3 robotID             Search robot\n"
-              << "4 id type loc battery capacity  Register (PICKER/CARRIER/HEAVY_DUTY)\n"
-              << "5 robotID battery     Update battery (0-100)\n"
-              << "6 robotID 0|1         Maintenance (1 unavailable, 0 available)\n"
-              << "7 filename            Load robots from file\n"
-              << "0                     Back\n";
+    auto showCommands = []() {
+        ConsoleUI::heading("ROBOT FLEET", "Enter one command per line.  0 returns to dashboard.");
+        ConsoleUI::option("1", "Display all robots");
+        ConsoleUI::option("2", "Display available robots");
+        ConsoleUI::option("3 robotID", "Search robot");
+        ConsoleUI::option("4 id type loc battery capacity", "Register (PICKER/CARRIER/HEAVY_DUTY)");
+        ConsoleUI::option("5 robotID battery", "Update battery (0-100)");
+        ConsoleUI::option("6 robotID 0|1", "Maintenance (1 unavailable, 0 available)");
+        ConsoleUI::option("7 filename", "Load robots from file");
+        ConsoleUI::option("0", "Back");
+        ConsoleUI::rule();
+        std::cout << "  Example: 3 RB01 | help: redisplay commands" << std::endl;
+    };
+    showCommands();
     std::istringstream fields;
     int choice;
-    while (readCommand("Fleet> ", fields, choice)) {
+    while (readCommand("Fleet> ", fields, choice, showCommands)) {
         std::string id, typeText, location;
         double battery = 0, capacity = 0;
         int maintenance = -1;
@@ -66,11 +75,18 @@ void showRobotMenu(RobotList& fleet, UndoStack& history) {
 
 // Preview is read-only. Only an explicit yes transfers ownership and reserves stock.
 void showPickingMenu(PlanGenerator& planner) {
-    std::cout << "\nProcess Order\n1 Preview next feasible pending order\n"
-              << "2 Preview next order allowing partial stock\n0 Back\n";
+    auto showCommands = []() {
+        ConsoleUI::heading("PROCESS ORDER", "Enter one command per line.  0 returns to dashboard.");
+        ConsoleUI::option("1", "Preview next feasible pending order");
+        ConsoleUI::option("2", "Preview next order allowing partial stock");
+        ConsoleUI::option("0", "Back");
+        ConsoleUI::rule();
+        std::cout << "  Example: 1  (then confirm with yes or no) | help: redisplay commands" << std::endl;
+    };
+    showCommands();
     std::istringstream fields;
     int choice;
-    while (readCommand("Picking> ", fields, choice)) {
+    while (readCommand("Picking> ", fields, choice, showCommands)) {
         if (choice == 0 && endOfRecord(fields)) return;
         if ((choice != 1 && choice != 2) || !endOfRecord(fields)) {
             result(false, "Use 0, 1 or 2.");
@@ -97,12 +113,20 @@ void showPickingMenu(PlanGenerator& planner) {
 
 // A trip is executed only by its dedicated command; assignment can remain deferred.
 void showExecutionMenu(PlanGenerator& planner, Executor& executor) {
-    std::cout << "\nExecute Order\n1 orderID Display assigned plan\n2 orderID Execute next trip\n"
-              << "3 orderID Recalculate routes\n4 orderID Cancel Assignment and requeue\n"
-              << "0 Back (keep assignments for later execution)\n";
+    auto showCommands = []() {
+        ConsoleUI::heading("EXECUTE ORDER", "Enter one command per line.  0 returns to dashboard.");
+        ConsoleUI::option("1 orderID", "Display assigned plan");
+        ConsoleUI::option("2 orderID", "Execute next trip");
+        ConsoleUI::option("3 orderID", "Recalculate routes");
+        ConsoleUI::option("4 orderID", "Cancel Assignment and requeue");
+        ConsoleUI::option("0", "Back (keep assignments for later execution)");
+        ConsoleUI::rule();
+        std::cout << "  Example: 1 O101 | help: redisplay commands" << std::endl;
+    };
+    showCommands();
     std::istringstream fields;
     int choice;
-    while (readCommand("Execution> ", fields, choice)) {
+    while (readCommand("Execution> ", fields, choice, showCommands)) {
         if (choice == 0 && endOfRecord(fields)) return;
         std::string id, reason;
         if (!(fields >> id) || !endOfRecord(fields)) { result(false, "Enter command and orderID."); continue; }
@@ -119,12 +143,23 @@ void showExecutionMenu(PlanGenerator& planner, Executor& executor) {
 
 // The adapter uses actual fleet records when calling Person A's charging network.
 void showFleetChargingMenu(FleetSupport& support, ChargingNetwork& network) {
-    std::cout << "\nCharging\n1 Display stations\n2 Display robots below 20%\n"
-              << "3 robotID Request charging\n4 robotID Complete charge\n5 robotID Leave queue\n"
-              << "6 robotID Find a station (no changes)\n7 stationID Check for a free slot\n0 Back\n";
+    auto showCommands = []() {
+        ConsoleUI::heading("CHARGING", "Enter one command per line.  0 returns to dashboard.");
+        ConsoleUI::option("1", "Display stations");
+        ConsoleUI::option("2", "Display robots below 20%");
+        ConsoleUI::option("3 robotID", "Request charging");
+        ConsoleUI::option("4 robotID", "Complete charge");
+        ConsoleUI::option("5 robotID", "Leave queue");
+        ConsoleUI::option("6 robotID", "Find a station (no changes)");
+        ConsoleUI::option("7 stationID", "Check for a free slot");
+        ConsoleUI::option("0", "Back");
+        ConsoleUI::rule();
+        std::cout << "  Example: 6 RB01 | help: redisplay commands" << std::endl;
+    };
+    showCommands();
     std::istringstream fields;
     int choice;
-    while (readCommand("Charging> ", fields, choice)) {
+    while (readCommand("Charging> ", fields, choice, showCommands)) {
         if (choice == 0 && endOfRecord(fields)) return;
         if (choice == 1 && endOfRecord(fields)) { network.displayAll(); continue; }
         if (choice == 2 && endOfRecord(fields)) { support.displayNeedsCharging(); continue; }
@@ -145,10 +180,19 @@ void showFleetChargingMenu(FleetSupport& support, ChargingNetwork& network) {
 
 // Maintenance restoration is supplied here without changing Person A's menu files.
 void showFleetUndoMenu(FleetSupport& support, UndoStack& history) {
-    std::cout << "\nUndo History\n1 Display latest\n2 Undo latest\n3 Discard latest\n0 Back\n";
+    auto showCommands = []() {
+        ConsoleUI::heading("UNDO HISTORY", "Enter one command per line.  0 returns to dashboard.");
+        ConsoleUI::option("1", "Display latest");
+        ConsoleUI::option("2", "Undo latest");
+        ConsoleUI::option("3", "Discard latest");
+        ConsoleUI::option("0", "Back");
+        ConsoleUI::rule();
+        std::cout << "  Example: 1  (view latest operation) | help: redisplay commands" << std::endl;
+    };
+    showCommands();
     std::istringstream fields;
     int choice;
-    while (readCommand("Undo> ", fields, choice)) {
+    while (readCommand("Undo> ", fields, choice, showCommands)) {
         if (!endOfRecord(fields)) { result(false, "Enter a single number."); continue; }
         if (choice == 0) return;
         std::string reason;

@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -481,7 +482,8 @@ void Graph::displayAll()
         {
             cout << "    -> " << edge->destination->getID()
                 << "  distance " << edge->distance
-                << "  " << statusToText(edge->status) << endl;
+                << "  " << ConsoleUI::paint(edge->status == BLOCKED ? "\033[31m" : "\033[32m")
+                << statusToText(edge->status) << ConsoleUI::paint("\033[0m") << endl;
                 edge = edge->next;
         }
 

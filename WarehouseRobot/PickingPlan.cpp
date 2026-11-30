@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include "PickingPlan.h"
 #include "robot.h"
 #include <iomanip>
@@ -73,6 +74,7 @@ void PickingPlan::replaceRemaining(PickingTrip* replacement) {
 }
 
 void PickingPlan::display() const {
+    ConsoleUI::heading("PICKING MANIFEST", "Route, collection and delivery breakdown");
     std::ios::fmtflags flags = std::cout.flags();
     std::streamsize precision = std::cout.precision();
     std::cout << std::fixed << std::setprecision(1)
@@ -81,6 +83,7 @@ void PickingPlan::display() const {
               << (cancelled ? " | cancelled" : "") << '\n';
     int number = 0;
     for (PickingTrip* trip = trips; trip != nullptr; trip = trip->next) {
+        ConsoleUI::rule();
         std::cout << "Trip " << ++number << (trip->executed ? " (delivered)" : " (pending)")
                   << " | Start: " << trip->startLocation << '\n';
         for (PickingStop* stop = trip->stops; stop != nullptr; stop = stop->next) {
@@ -94,6 +97,7 @@ void PickingPlan::display() const {
         std::cout << "  Distance: " << trip->distance << " | Weight: " << trip->weight
                   << " kg | Battery: " << trip->battery << "%\n";
     }
+    ConsoleUI::rule();
     std::cout << "Total: " << tripCount << " trips, " << totalDistance
               << " distance units, " << estimatedBattery << "% battery (+10% reserve).\n";
     std::cout.flags(flags);

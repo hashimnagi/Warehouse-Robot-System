@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include <iostream>
 #include "ChargingStation.h"
 
@@ -112,7 +113,9 @@ ChargingStation* ChargingStation::getNext()
 
 void ChargingStation::display()
 {
-    cout << "Station " << id << " at " << locationID << endl;
+    ConsoleUI::rule();
+    cout << ConsoleUI::paint("\033[1;36m") << "Station " << id << " at " << locationID
+         << ConsoleUI::paint("\033[0m") << endl;
     cout << "    Slots: " << totalSlots << " total, " << getFreeSlots() << " free" << endl;
     cout << "    Charging: ";
 

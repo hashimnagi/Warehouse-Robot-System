@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include "InventoryManager.h"
 #include "OrderManager.h"
 #include "WarehouseInput.h"
@@ -7,22 +8,32 @@ using namespace std;
 
 // Inventory management ka interactive console menu
 void InventoryManager::showInventoryMenu(){
-    cout << "\nInventory commands (one command per line)\n"
-         << "1 productID name weightKg reorderLevel   Add product (use underscores in names)\n"
-         << "2 productID                             Delete product\n"
-         << "3 productID                             Search product and display stock by rack\n"
-         << "4 productID rackID quantity             Add rack entry\n"
-         << "5 productID rackID newTotal             Adjust physical stock\n"
-         << "6 productID rackID                      Remove empty rack entry\n"
-         << "7                                       Show products below reorder level\n"
-         << "8 productID quantity locationID         Preview rack allocation\n"
-         << "0                                       Return\n";
+    auto showCommands = []() {
+        ConsoleUI::heading("INVENTORY COMMANDS", "Enter one command per line.  0 returns to dashboard.");
+        ConsoleUI::option("1 productID name weightKg reorderLevel", "Add product (use underscores in names)");
+        ConsoleUI::option("2 productID", "Delete product");
+        ConsoleUI::option("3 productID", "Search product and display stock by rack");
+        ConsoleUI::option("4 productID rackID quantity", "Add rack entry");
+        ConsoleUI::option("5 productID rackID newTotal", "Adjust physical stock");
+        ConsoleUI::option("6 productID rackID", "Remove empty rack entry");
+        ConsoleUI::option("7", "Show products below reorder level");
+        ConsoleUI::option("8 productID quantity locationID", "Preview rack allocation");
+        ConsoleUI::option("0", "Return");
+        ConsoleUI::rule();
+        std::cout << "  Example: 3 P101 | help: redisplay commands" << std::endl;
+    };
+    showCommands();
 
     string command;
     while (true) {
-        cout << "Inventory> ";
+        ConsoleUI::prompt("Inventory> ");
         if (!getline(cin, command)) {
             break;
+        }
+
+        if (command == "help") {
+            showCommands();
+            continue;
         }
 
         istringstream fields(command);
@@ -99,30 +110,40 @@ void InventoryManager::showInventoryMenu(){
         }
 
         if (success) {
-            cout << "Updated.\n";
+            ConsoleUI::result(true, "Updated.");
         } else {
-            cout << "Rejected. Check the command, IDs and stock limits.\n";
+            ConsoleUI::result(false, "Check the command, IDs and stock limits.");
         }
     }
 }
 
 // Customer order management ka interactive console menu
 void OrderManager::showOrderMenu(){
-    cout << "\nOrder commands (one command per line)\n"
-         << "1 orderID customerID productID quantity   Create order\n"
-         << "2 orderID productID quantity              Add or merge an item\n"
-         << "3 orderID                                Search order\n"
-         << "4                                        Display pending queue\n"
-         << "5                                        Peek and show queue size\n"
-         << "6 orderID                                Cancel order\n"
-         << "7                                        Display completed orders\n"
-         << "0                                        Return\n";
+    auto showCommands = []() {
+        ConsoleUI::heading("ORDER COMMANDS", "Enter one command per line.  0 returns to dashboard.");
+        ConsoleUI::option("1 orderID customerID productID quantity", "Create order");
+        ConsoleUI::option("2 orderID productID quantity", "Add or merge an item");
+        ConsoleUI::option("3 orderID", "Search order");
+        ConsoleUI::option("4", "Display pending queue");
+        ConsoleUI::option("5", "Peek and show queue size");
+        ConsoleUI::option("6 orderID", "Cancel order");
+        ConsoleUI::option("7", "Display completed orders");
+        ConsoleUI::option("0", "Return");
+        ConsoleUI::rule();
+        std::cout << "  Example: 3 O101 | help: redisplay commands" << std::endl;
+    };
+    showCommands();
 
     string command;
     while (true) {
-        cout << "Orders> ";
+        ConsoleUI::prompt("Orders> ");
         if (!getline(cin, command)) {
             break;
+        }
+
+        if (command == "help") {
+            showCommands();
+            continue;
         }
 
         istringstream fields(command);
@@ -192,9 +213,9 @@ void OrderManager::showOrderMenu(){
         }
 
         if (success) {
-            cout << "Updated.\n";
+            ConsoleUI::result(true, "Updated.");
         } else {
-            cout << "Rejected. Check the command, IDs and order status.\n";
+            ConsoleUI::result(false, "Check the command, IDs and order status.");
         }
     }
 }

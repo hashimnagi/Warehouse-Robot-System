@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include "RobotList.h"
 #include "Graph.h"
 #include "UndoStack.h"
@@ -73,6 +74,7 @@ bool RobotList::loadRobots(const std::string& fileName) {
 }
 
 void RobotList::displayAll(bool availableOnly) const {
+    ConsoleUI::heading("FLEET DIRECTORY", "Robot | Type | Location | Battery | Capacity | Status | Assignment");
     bool found = false;
     for (RobotNode* node = head; node != nullptr; node = node->next) {
         if (!availableOnly || node->robot->getStatus() == AVAILABLE) {

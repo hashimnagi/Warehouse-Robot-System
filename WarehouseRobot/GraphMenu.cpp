@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include <iostream>
 #include <sstream>
 #include "GraphMenu.h"
@@ -22,7 +23,7 @@ static string trimText(string text)
 
 static bool readLine(string prompt, string& text)
 {
-    cout << prompt;
+    ConsoleUI::prompt(prompt);
 
     if (!getline(cin, text))
     {
@@ -62,6 +63,8 @@ static int askMenuChoice(int maxChoice)
         {
             return 0;
         }
+
+        if (text == "help") return -1;
 
         if (isDigitsOnly(text, 2))
         {
@@ -509,18 +512,20 @@ void showGraphMenu(Graph& warehouse, UndoStack& undoStack)
     while (choice != 0)
     {
         cout << endl;
-        cout << "===== WAREHOUSE LAYOUT MENU =====" << endl;
-        cout << "1. Load locations and pathways from files" << endl;
-        cout << "2. Display all locations and pathways" << endl;
-        cout << "3. Add a location" << endl;
-        cout << "4. Add a pathway" << endl;
-        cout << "5. Remove a pathway" << endl;
-        cout << "6. Block a pathway" << endl;
-        cout << "7. Reopen a pathway" << endl;
-        cout << "8. Search a location by ID" << endl;
-        cout << "9. Check if two locations are connected (BFS)" << endl;
-        cout << "10. Find the shortest route (Dijkstra)" << endl;
-        cout << "0. Back" << endl;
+        ConsoleUI::heading("WAREHOUSE LAYOUT", "Graph administration | BFS | Dijkstra");
+        ConsoleUI::option("1", "Load locations and pathways from files", 6);
+        ConsoleUI::option("2", "Display all locations and pathways", 6);
+        ConsoleUI::option("3", "Add a location", 6);
+        ConsoleUI::option("4", "Add a pathway", 6);
+        ConsoleUI::option("5", "Remove a pathway", 6);
+        ConsoleUI::option("6", "Block a pathway", 6);
+        ConsoleUI::option("7", "Reopen a pathway", 6);
+        ConsoleUI::option("8", "Search a location by ID", 6);
+        ConsoleUI::option("9", "Check if two locations are connected (BFS)", 6);
+        ConsoleUI::option("10", "Find the shortest route (Dijkstra)", 6);
+        ConsoleUI::option("0", "Back", 6);
+        cout << "  help    Redisplay commands" << endl;
+        ConsoleUI::rule();
 
         choice = askMenuChoice(10);
 

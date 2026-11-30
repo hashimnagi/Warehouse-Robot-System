@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include <iostream>
 #include "Graph.h"
 #include "RackMap.h"
@@ -111,12 +112,14 @@ static int askMainChoice(int maxChoice)
     while (true)
     {
         string text;
-        cout << "Enter your choice: ";
+        ConsoleUI::prompt("Control > ");
 
         if (!getline(cin, text))
         {
             return 0;
         }
+
+        if (text == "help" || text == "status") return -1;
 
         if (text.length() == 1 && text[0] >= '0' && text[0] <= '0' + maxChoice)
         {
@@ -145,25 +148,36 @@ int main()
     inventory.setDistanceLookup(warehouseDistanceLookup);
     inventory.setQuantityHistory(onQuantityChanged);
 
-    loadAllData(warehouse, rackMap, network, inventory, orders, fleet);
+    ConsoleUI::heading("CONTROL CENTER", "Intelligent robot and automated order fulfillment");
+    bool dataLoaded = loadAllData(warehouse, rackMap, network, inventory, orders, fleet);
 
     int choice = -1;
 
     while (choice != 0)
     {
-        cout << endl;
-        cout << "========================================" << endl;
-        cout << " INTELLIGENT WAREHOUSE ROBOT SYSTEM" << endl;
-        cout << "========================================" << endl;
-        cout << "1. Warehouse Layout" << endl;
-        cout << "2. Product Inventory" << endl;
-        cout << "3. Customer Orders" << endl;
-        cout << "4. Robot Fleet" << endl;
-        cout << "5. Process Order" << endl;
-        cout << "6. Execute Order" << endl;
-        cout << "7. Charging Management" << endl;
-        cout << "8. Undo History" << endl;
-        cout << "0. Exit" << endl;
+        int robots = 0, available = 0, lowBattery = 0;
+        for (const RobotNode* node = fleet.first(); node != NULL; node = node->next)
+        {
+            robots++;
+            if (node->robot->getStatus() == AVAILABLE) available++;
+            if (node->robot->needsCharging()) lowBattery++;
+        }
+        ConsoleUI::heading("OPERATIONS DASHBOARD", "CL2001 | Data Structures | Console control center");
+        cout << "  Initial data: " << (dataLoaded ? "LOADED" : "CHECK WARNINGS") << endl;
+        cout << "  Locations: " << warehouse.getLocationCount() << "   Pending orders: " << orders.queueSize() << endl;
+        cout << "  Robots: " << robots << "   Available: " << available << "   Low battery: " << lowBattery << endl;
+        ConsoleUI::rule();
+        ConsoleUI::option("1", "Warehouse layout / graph", 6);
+        ConsoleUI::option("2", "Product inventory / AVL", 6);
+        ConsoleUI::option("3", "Customer orders / FIFO", 6);
+        ConsoleUI::option("4", "Robot fleet / status", 6);
+        ConsoleUI::option("5", "Process order / picking plan", 6);
+        ConsoleUI::option("6", "Execute order / delivery", 6);
+        ConsoleUI::option("7", "Charging management", 6);
+        ConsoleUI::option("8", "Undo history", 6);
+        ConsoleUI::option("0", "Exit system", 6);
+        cout << "  help / status   Refresh this dashboard" << endl;
+        ConsoleUI::rule();
 
         choice = askMainChoice(8);
 

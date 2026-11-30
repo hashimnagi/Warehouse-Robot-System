@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include "robot.h"
 #include "WarehouseInput.h"
 #include <iomanip>
@@ -54,6 +55,10 @@ void Robot::display(std::ostream& output) const {
            << maxCapacity << " kg | " << statusName(status)
            << " | task: " << (assignedTask.empty() ? "none" : assignedTask);
     if (needsCharging()) output << " | needs charging";
+    int filled = static_cast<int>(batteryLevel / 10);
+    if (&output == &std::cout) output << ConsoleUI::paint(needsCharging() ? "\033[31m" : "\033[32m");
+    output << " | [" << std::string(filled, '#') << std::string(10 - filled, '-') << "]";
+    if (&output == &std::cout) output << ConsoleUI::paint("\033[0m");
     output << '\n';
     output.flags(flags);
     output.precision(precision);

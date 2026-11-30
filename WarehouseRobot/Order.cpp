@@ -1,3 +1,4 @@
+#include "ConsoleUI.h"
 #include "Order.h"
 #include <climits>
 #include <iostream>
@@ -111,7 +112,9 @@ static const char* statusName(OrderStatus status){
 
 // Order aur uske saare items console pe print karo
 void Order::display() const{
-    cout << orderID << " | " << customerID << " | " << statusName(status) << "\n";
+    cout << orderID << " | " << customerID << " | "
+         << ConsoleUI::paint(status == COMPLETED ? "\033[32m" : status == CANCELLED ? "\033[31m" : "\033[33m")
+         << statusName(status) << ConsoleUI::paint("\033[0m") << "\n";
     OrderItem* curr = firstItem;
     while (curr != nullptr) {
         cout << "  " << curr->productID

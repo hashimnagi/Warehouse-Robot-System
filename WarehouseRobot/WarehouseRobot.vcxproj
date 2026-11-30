@@ -181,6 +181,7 @@
     <ClInclude Include="ChargingQueue.h" />
     <ClInclude Include="ChargingStation.h" />
     <ClInclude Include="Common.h" />
+    <ClInclude Include="ConsoleUI.h" />
     <ClInclude Include="Graph.h" />
     <ClInclude Include="GraphMenu.h" />
     <ClInclude Include="InventoryManager.h" />
